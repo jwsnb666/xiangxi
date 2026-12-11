@@ -15,9 +15,11 @@ button:active{transform:translateY(1px)}
 .btn-ai{background:linear-gradient(135deg,#2980b9,#1f618d)}
 .btn-online{background:linear-gradient(135deg,#27ae60,#1e8449)}
 .btn-sandbox{background:linear-gradient(135deg,#d35400,#a04000)}
-.btn-mod-load{background:linear-gradient(135deg,#8e44ad,#6c3483)}
+.btn-game{background:linear-gradient(135deg,#455a64,#1e8449)}
+.btn-mod-load{background:linear-gradient(135deg,#8e46ac,#6c3483)}
 .btn-mod-make{background:linear-gradient(135deg,#f39c12,#d68910)}
 .btn-puzzle{background:linear-gradient(135deg,#d67231,#d23177)}
+.btn-guan{background:linear-gradient(135deg,#e74c3c,#8e44ad)}
 .btn-jieqi{background:linear-gradient(135deg,#e74c3c,#8e44ad);grid-column:span 2}
 .btn-match{background:linear-gradient(135deg,#a01072,#b20166);grid-column:span 2}
 .btn-skin{background:linear-gradient(135deg,#455a64,#263238);grid-column:span 2}
@@ -30,11 +32,13 @@ button:active{transform:translateY(1px)}
   <button class="btn-ai" onclick="nav('ai')">人机对战</button>
   <button class="btn-online" onclick="nav('online')">联机对战</button>
   <button class="btn-puzzle" onclick="nav('puzzle')">残局合集</button>
+  <button class="btn-guan" onclick="nav('guan')">挑战</button>
 
   <button class="btn-sandbox" onclick="nav('sandbox', true)">创造模式</button>
   <button class="btn-mod-load" onclick="nav('mod', true)">模组加载</button>
 
   <button class="btn-mod-make" onclick="nav('creator')">模组制造</button>
+  <button class="btn-game" onclick="nav('game')">小游戏</button>
 
   <button class="btn-jieqi" onclick="nav('jieqi')">🎁 盲盒揭棋</button>
   <button class="btn-match" onclick="location.href='match.html'">比赛排名</button>
@@ -42,7 +46,7 @@ button:active{transform:translateY(1px)}
 </div>
 
 <script>
-const TX_PAGES = ['friends', 'ai', 'online', 'jieqi', 'puzzle', 'mod', 'sandbox'];
+const TX_PAGES = ['friends', 'ai', 'online', 'jieqi', 'puzzle', 'mod'];
 const SKIN_KEY = 'xz_skin';
 
 function curSkin(){ return localStorage.getItem(SKIN_KEY) || 'default'; }

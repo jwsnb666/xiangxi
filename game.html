@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>棋子滚滚乐 · 单枚改名版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#12100e;color:#f4eee2;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:12px 12px 32px}
+.wrap{max-width:480px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#3a2418,#2b1c14);border:1px solid #6b4a2f;border-radius:16px;padding:12px 16px;margin-bottom:12px}
+header .coin{font-size:22px;font-weight:800;color:#ffd45e}
+header small{color:#c2a98c;display:block;font-size:11px}
+h1{font-size:19px;margin:0;letter-spacing:1px}
+nav{display:flex;gap:8px;margin-bottom:12px}
+nav button{flex:1;padding:11px 2px;border-radius:12px;border:1px solid #4a3626;background:#221914;color:#c8b49c;font-size:13px;font-weight:700}
+nav button.on{background:linear-gradient(135deg,#c9722e,#e0a13a);border-color:#f0b95a;color:#2a1608;box-shadow:0 4px 14px #c9722e55}
+section{display:none}
+section.on{display:block}
+.card{background:#1e1712;border:1px solid #3c2c20;border-radius:14px;padding:14px;margin-bottom:10px}
+.big{width:100%;padding:15px;border:0;border-radius:14px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(135deg,#c9722e,#e0533d);box-shadow:0 6px 18px #e0533d44;margin-bottom:10px}
+.big.blue{background:linear-gradient(135deg,#2f8cff,#6b4bff);box-shadow:0 6px 18px #6b4bff44}
+.big.gold{background:linear-gradient(135deg,#f5a623,#ffd45e);color:#3a2a00;box-shadow:0 6px 18px #ffd45e44}
+.big:disabled{opacity:.45;box-shadow:none}
+.tip{font-size:12px;color:#a9967e;line-height:1.6;margin:6px 0 0}
+.piece{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:17px;color:#fff;text-shadow:0 1px 2px #0009;-webkit-text-stroke:.4px #0007;
+  background:radial-gradient(circle at 34% 28%,#ffffff44,transparent 62%),var(--c);
+  box-shadow:inset 0 0 0 3px #ffffff66,inset 0 0 0 5px #0003,0 3px 8px #0008;}
+.row{display:flex;align-items:center;gap:10px}
+.pill{font-size:11px;padding:3px 8px;border-radius:99px;border:1px solid #ffffff33;white-space:nowrap}
+.pick{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #3c2c20;border-radius:12px;margin-bottom:8px;background:#18120e;cursor:pointer}
+.pick.sel{border-color:#ffd45e;background:#2a2010;box-shadow:0 0 0 2px #ffd45e33}
+.pick .nm{font-weight:700;font-size:14px;flex:1}
+.pick .sp{font-size:12px;color:#a9967e}
+.pick .od{font-size:15px;font-weight:800;color:#ffd45e}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.grid button{padding:10px 2px;border-radius:10px;border:1px solid #4a3626;background:#18120e;color:#f4eee2;font-weight:700}
+.grid button.on{background:#3a2a12;border-color:#ffd45e;color:#ffd45e}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid #4a3626;background:#120d0a;color:#fff;font-size:15px;margin-bottom:8px}
+#mask{position:fixed;inset:0;background:#08060aee;display:none;align-items:center;justify-content:center;padding:12px;z-index:9}
+#mask.on{display:flex}
+#track{width:100%;max-width:480px;background:#1c1610;border:1px solid #5a4028;border-radius:18px;padding:14px}
+#track h2{margin:0 0 4px;font-size:18px}
+.lane{margin:10px 0}
+.lane .top{display:flex;justify-content:space-between;font-size:12px;color:#c8b49c;margin-bottom:4px}
+.lane .top b{color:#fff}
+.trackbar{position:relative;height:42px;border-radius:9px;background:repeating-linear-gradient(90deg,#2a2018 0 28px,#33271c 28px 30px);overflow:hidden;border:1px solid #3c2c20}
+.finishline{position:absolute;right:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(0deg,#fff 0 6px,#111 6px 12px);opacity:.85}
+.runner{position:absolute;top:4px;left:0;transition:none}
+.rank{font-size:12px;color:#ffd45e;font-weight:700}
+#result{margin-top:10px;font-size:14px;line-height:1.7;background:#140f0b;border-radius:12px;padding:12px;min-height:52px}
+.mini{padding:10px 14px;border:0;border-radius:10px;background:#3c2c20;color:#fff;font-weight:700}
+.foot{display:flex;gap:8px;margin-top:10px}
+.foot button{flex:1}
+.link{background:none;border:0;color:#7a6650;font-size:11px;text-decoration:underline;margin-top:14px;display:block;width:100%;text-align:center}
+.flash{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.7) rotate(-15deg);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.legend span{font-size:11px;padding:4px 8px;border-radius:8px;border:1px solid #ffffff22;display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px #0005}
+.jobbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;background:#1e1712;border:1px dashed #6b4a2f;border-radius:12px;padding:10px 12px}
+.jobbar button{flex:1;padding:11px 6px;border:0;border-radius:10px;background:linear-gradient(135deg,#4a8f6b,#2f6b52);color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 12px #2f6b5244}
+.jobbar .s{font-size:11px;color:#a9967e;line-height:1.4;text-align:right}
+#tmask{position:fixed;inset:0;background:#08060aee;display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
+#tmask.on{display:flex}
+#toilet{width:100%;max-width:480px;background:#1c1610;border:1px solid #5a4028;border-radius:18px;padding:14px;text-align:center}
+.bowl{position:relative;width:170px;height:150px;margin:12px auto;background:linear-gradient(#e8eef0,#c4d2d7);border-radius:14px 14px 62px 62px;box-shadow:inset 0 0 0 6px #fff,0 6px 14px #0007;overflow:hidden;touch-action:manipulation}
+.water{position:absolute;left:16px;right:16px;bottom:12px;height:52px;background:linear-gradient(#9ad9ec,#4aa8c8);border-radius:50%;opacity:.92}
+.stain{position:absolute;background:#8a6b32;border-radius:50%;transition:opacity .15s}
+.brush{font-size:54px;display:inline-block;transition:transform .08s;cursor:pointer;user-select:none;touch-action:manipulation}
+.brush.sw{transform:rotate(-28deg) translateX(-7px)}
+.bubble{position:absolute;font-size:15px;animation:up .7s ease forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-62px);opacity:0}}
+.bar{height:14px;border-radius:8px;background:#2a2018;overflow:hidden;border:1px solid #3c2c20;margin:10px 0 6px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4a8f6b,#9bd67a);transition:width .1s}
+.boxhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px}
+.boxhead .t{font-size:14px;font-weight:700}
+.modebtn{flex:none;padding:7px 12px;border:1px solid #6b4a2f;border-radius:9px;background:#2a2018;color:#ffd45e;font-weight:800;font-size:12px}
+.modebtn.on{background:#6b4a2f;color:#fff}
+.pick.ck{cursor:pointer;position:relative}
+.pick.ck.sel{border-color:#9bd67a;background:#1c2a18;box-shadow:0 0 0 2px #9bd67a33}
+.ckbox{width:20px;height:20px;flex:none;border-radius:6px;border:2px solid #6b4a2f;display:flex;align-items:center;justify-content:center;font-size:13px;color:#12100e;font-weight:900}
+.pick.ck.sel .ckbox{background:#9bd67a;border-color:#9bd67a}
+#sellBar{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #6b4a2f}
+#sellBar.on{display:block}
+.bmbox{margin:14px 0;padding:14px;border-radius:14px;text-align:center;
+  background:repeating-linear-gradient(45deg,#171219 0 12px,#211823 12px 24px);border:1px dashed #6b4a2f;color:#f4eee2}
+.bmbox .piece{width:52px;height:52px;font-size:24px;margin:0 auto 10px}
+.bmbox .claim{font-size:17px;font-weight:800;letter-spacing:1px}
+.bmbox .sub{font-size:12px;color:#c8b49c;margin-top:6px;line-height:1.6}
+#bmLog{margin-top:10px;font-size:14px;line-height:1.7;background:#140f0b;border-radius:12px;padding:12px;min-height:46px}
+button{cursor:pointer;touch-action:manipulation}
+.big,.mini,.modebtn,.grid button,.nav button{position:relative;z-index:1}
+#toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:99;display:none;
+  background:#2a2018;border:1px solid #ffd45e;color:#ffd45e;padding:11px 18px;border-radius:12px;
+  font-weight:800;font-size:14px;max-width:88%;text-align:center;line-height:1.5;box-shadow:0 8px 24px #000b}
+#toast.on{display:block;animation:pop .25s ease}
+#bmMoney{font-size:13px;font-weight:800;color:#ffd45e;margin:8px 0 0}
+#matchInfo{margin:0 0 10px;padding:9px 11px;border-radius:10px;background:#241a12;border:1px solid #6b4a2f;color:#ffd45e;font-size:12px;font-weight:700;line-height:1.5}
+.renbtn{flex:none;padding:7px 9px;border:1px solid #6b4a2f;border-radius:9px;background:#2a2018;color:#9bd67a;font-weight:800;font-size:12px}
+.named{color:#9bd67a}
+#rnMask{position:fixed;inset:0;background:#08060aee;display:none;align-items:center;justify-content:center;padding:12px;z-index:11}
+#rnMask.on{display:flex}
+#rnBox{width:100%;max-width:420px;background:#1c1610;border:1px solid #6b4a2f;border-radius:18px;padding:16px}
+#rnBox .top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#rnBox .top .piece{width:40px;height:40px;font-size:20px}
+#rnBox .top b{font-size:15px}
+#rnBox .top small{display:block;color:#a9967e;font-size:11px;margin-top:2px}
+#rnInput{width:100%;padding:12px;border-radius:10px;border:1px solid #6b4a2f;background:#120d0a;color:#fff;font-size:16px;margin-bottom:10px}
+#rnBox .btns{display:flex;gap:8px}
+#rnBox .btns button{flex:1;padding:11px 4px;border:0;border-radius:10px;font-weight:800}
+</style>
+</head>
+<body>
+<a href="index.html" style="position:fixed; top:20px; right:20px; color:#fff; background:rgba(200,0,0,0.8); padding:8px 15px; text-decoration:none; border-radius:5px; border:2px solid #fff; z-index:9999; font-family:'KaiTi'; font-weight:bold; box-shadow:0 0 10px red;">退出主菜单</a >
+<div class="wrap">
+<header>
+  <div><h1>♟ 棋子滚滚乐</h1><small>抽一子 · 滚一局 · 押一注 · 七彩定稀有</small></div>
+  <div style="text-align:right"><span class="coin" id="coin">0</span><small>金币</small></div>
+</header>
+
+<nav>
+  <button id="t-gacha" class="on" onclick="tab('gacha')">🎁 抽奖</button>
+  <button id="t-race" onclick="tab('race')">🏁 赛场</button>
+  <button id="t-bet" onclick="tab('bet')">🎰 赌场</button>
+  <button id="t-bm" onclick="tab('bm')">🕶 黑市</button>
+</nav>
+
+<div class="jobbar">
+  <button onclick="openToilet()">🧹 刷厕所赚点钱</button>
+  <div class="s">随时都能接活<br>按住刷子一直刷</div>
+</div>
+
+<!-- 抽奖 -->
+<section id="s-gacha" class="on">
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:6px">抽奖机</div>
+    <div class="tip">花 20 金币抽一枚棋子。<b>类型</b>兵→车、<b>颜色</b>白→彩虹，合起来决定它滚起来的脾气——<b>具体快慢不给你看</b>，上场滚了才知道。一窜一顿，白兵也能爆冷彩虹车。</div>
+    <div class="legend" id="legend"></div>
+    <button class="big" id="btnGacha" onclick="gacha()">🎲 花 20 抽奖</button>
+    <div id="newCube"></div>
+  </div>
+  <div class="card">
+    <div class="boxhead">
+      <div class="t">我的棋子盒（<span id="boxCount">0</span>）</div>
+      <button class="modebtn" id="sellModeBtn" onclick="toggleSellMode()">🗑 卖出</button>
+    </div>
+    <div class="tip" id="sellHint" style="display:none;margin:0 0 8px;color:#9bd67a">勾选要卖掉的棋子（可多选），再点下面「一键卖出」。</div>
+    <div id="boxList"></div>
+    <div id="sellBar">
+      <button class="mini" style="width:100%;margin-bottom:8px;background:#2f6b52" onclick="selectAllSell()">✅ 一键选中（全勾）</button>
+      <div class="tip" style="margin:0 0 8px">全选后，<b>点哪枚就取消哪枚</b>，再卖更省事。</div>
+      <button class="big gold" id="sellGoBtn" onclick="sellSelected()">💰 一键卖出</button>
+      <button class="mini" style="width:100%" onclick="toggleSellMode(false)">取消</button>
+    </div>
+  </div>
+</section>
+
+<!-- 赛场 -->
+<section id="s-race">
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:6px">派谁上场？</div>
+    <div class="tip">报名费 10 金币。<b>对手会按你派的棋子强度匹配</b>——你派传说/彩虹级的车，来的也是狠角色；派白兵，对手也差不多。<b>第 1 名拿 40 金币，第 2 名退报名费</b>。</div>
+    <div id="matchInfo">先选一枚棋子，看看本场会匹配到什么对手。</div>
+    <div id="raceList" style="margin:10px 0"></div>
+    <button class="big blue" id="btnRace" onclick="startRace()" disabled>🏁 交 10 金币，开滚！</button>
+  </div>
+</section>
+
+<!-- 赌场 -->
+<section id="s-bet">
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:6px">今晚这一场</div>
+    <div class="tip">不下自己的棋子，纯押别人。点一枚选中，再选下注额，押中按赔率返钱（已含本金）。彩虹色赔率最低但最难抽。</div>
+    <div id="betList" style="margin:10px 0"></div>
+    <div class="grid" id="amtGrid"></div>
+    <input id="betInput" type="number" min="1" placeholder="或自己填下注金币数">
+    <button class="big gold" id="btnBet" onclick="startBet()">🎰 下注，开滚！</button>
+    <button class="mini" style="width:100%" onclick="newBetRace()">🔄 换一场对阵</button>
+  </div>
+</section>
+
+<!-- 黑市 -->
+<section id="s-bm">
+  <div class="card">
+    <div style="font-size:14px;font-weight:700;margin-bottom:6px">🕶 黑市 · 明牌摊</div>
+    <div class="tip">摊主先把货<b>明明白白报给你</b>：什么品、什么级别、什么子，报价 <b id="bmPrice">15</b> 金币（<b>15~25 之间浮动</b>，换一摊就变；抽奖固定 20）。<b>但十有八九是骗局</b>：钱一交，货没影；偶尔才是真的，好货直接进盒。买不买？</div>
+    <div class="bmbox" id="bmClaim"></div>
+    <div id="bmMoney"></div>
+    <button class="big" id="bmBuyBtn" onclick="bmBuy()">🕶 交钱，验货！</button>
+    <button class="mini" style="width:100%;margin-bottom:8px" onclick="openToilet()">🧹 钱不够？先去刷一单厕所</button>
+    <button class="mini" style="width:100%" onclick="bmNew()">🔄 换一摊（不花钱）</button>
+    <div id="bmLog">摊主把货往你面前一推：「看清楚了啊，概不退换。」</div>
+    <div class="tip" id="bmStat"></div>
+  </div>
+</section>
+
+<button class="link" onclick="resetSave()">清空存档重来</button>
+</div>
+
+<div id="toast"></div>
+
+<div id="rnMask">
+  <div id="rnBox">
+    <div class="top" id="rnTop"></div>
+    <input id="rnInput" type="text" maxlength="18" placeholder="给它起个你喜欢的名字">
+    <div class="btns">
+      <button class="big gold" style="margin:0;padding:11px 4px" onclick="saveRename()">💾 就这名</button>
+      <button class="mini" style="flex:1" onclick="clearRename()">↩ 恢复原名</button>
+    </div>
+    <button class="mini" style="width:100%;margin-top:8px" onclick="closeRename()">取消</button>
+    <div class="tip" style="margin-top:10px">改过名的棋子会在<b>棋子盒、赛场列表里排在最上面</b>。只改这一枚，别的棋子不变。</div>
+  </div>
+</div>
+
+<div id="tmask">
+  <div id="toilet">
+    <h2 style="margin:0;font-size:18px">🧹 刷厕所小工</h2>
+    <div class="tip">按住刷子一直刷，把污渍刷干净，刷满一单领工钱。<b>中途跑路可没工钱哦～</b></div>
+    <div class="bowl" id="bowl"><div class="water"></div></div>
+    <div class="brush" id="brush">🧽</div>
+    <div class="bar"><i id="jbar"></i></div>
+    <div class="tip" id="jtxt">已刷 0 / 30 下</div>
+    <div id="jdone" style="margin-top:10px"></div>
+    <button class="big blue" id="jclose" style="margin:10px 0 0" onclick="closeToilet()">收工回大厅</button>
+  </div>
+</div>
+
+<div id="mask">
+  <div id="track">
+    <h2 id="trackTitle">🏁 开滚！</h2>
+    <div class="tip" id="trackSub">谁先滚到右边黑白线谁就赢 · 一窜一顿才是真棋子 · 点「快进」不用等</div>
+    <div id="lanes"></div>
+    <div class="foot">
+      <button class="mini" onclick="speedUp()">⏩ 快进</button>
+      <span id="liveRank" class="rank" style="align-self:center"></span>
+    </div>
+    <div id="result">准备中…</div>
+    <button class="big blue" id="btnClose" style="display:none;margin-top:10px;margin-bottom:0" onclick="closeTrack()">收下，回大厅</button>
+  </div>
+</div>
+
+<script>
+const KEY='chess_roll_save_v2';
+const BM_MIN=15, BM_MAX=25; // 黑市 15~25 金币浮动
+function bmPriceRoll(){return BM_MIN+Math.floor(Math.random()*(BM_MAX-BM_MIN+1));}
+function freshSave(){return {coin:120,box:[],id:1,bmPrice:bmPriceRoll(),bmClaim:{ci:4,ti:8},bmWin:0,bmLose:0,
+  bmLog:'摊主把货往你面前一推：「看清楚了啊，概不退换。」'};}
+let S=freshSave();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.coin!=null)S=Object.assign(freshSave(),o);}catch(e){}
+if(S.bmPrice<BM_MIN||S.bmPrice>BM_MAX)S.bmPrice=bmPriceRoll();
+function save(){localStorage.setItem(KEY,JSON.stringify(S));} 
+function toast(msg){
+  const t=document.getElementById('toast');
+  if(!t)return;
+  t.textContent=msg;t.classList.add('on');
+  clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('on'),2400);
+}
+let _resetArm=0;
+function resetSave(){
+  if(_resetArm>Date.now()){_resetArm=0;S=freshSave();save();newBetRace();renderAll();toast('已从头开始 🆕');return;}
+  _resetArm=Date.now()+3000;toast('再点一次「清空存档」就真清了哦');
+}
+const TYPE=[
+ {z:'兵',s:0.78,b:0},{z:'卒',s:0.80,b:0},{z:'士',s:0.92,b:1},{z:'仕',s:0.94,b:1},
+ {z:'相',s:0.98,b:2},{z:'象',s:1.00,b:2},{z:'马',s:1.12,b:3},{z:'炮',s:1.20,b:4},{z:'車',s:1.42,b:6}
+];
+/* ---------- 颜色稀有度：从垃圾到特别牛（白→彩虹） ---------- */
+/* 颜色名 n、级别名 rank 也只改这里；b 是卖价加成 */
+const COLOR=[
+ {n:'白',rank:'垃圾',c:'#e9e7e0',k:0.82,w:34,b:4},
+ {n:'绿',rank:'普通',c:'#43a85a',k:0.94,w:26,b:7},
+ {n:'蓝',rank:'精良',c:'#3f7fe0',k:1.06,w:18,b:11},
+ {n:'紫',rank:'稀有',c:'#8e44c9',k:1.18,w:11,b:16},
+ {n:'金',rank:'史诗',c:'#e0a92b',k:1.30,w:7,b:24},
+ {n:'红',rank:'传说',c:'#d63a2f',k:1.44,w:3.2,b:34},
+ {n:'彩',rank:'神话',c:'conic-gradient(#ff4d4d,#ffb84d,#ffe14d,#5fd06a,#4db8ff,#9b6bff,#ff6bd6,#ff4d4d)',k:1.62,w:0.8,b:50}
+];
+const TOTALW=COLOR.reduce((a,b)=>a+b.w,0);
+const PRE=['老牧师','鸡蛋','雷霆','飞飞公主','大粪','狗屎','肥肥','赖凡','蒋文明','小猪','野人','精神病','上网','煞笔','胳肢窝','飞走'];
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function rollColor(){let r=Math.random()*TOTALW;for(const c of COLOR){r-=c.w;if(r<=0)return c;}return COLOR[0];}
+function buildPiece(t,col,npc){
+  const mid=+(t.s*col.k).toFixed(3);              // 类型 × 稀有度 = 中心速度
+  const lo=+(mid*0.55).toFixed(3), hi=+(mid*1.45).toFixed(3); // 只定范围
+  const pre=pick(PRE);
+  return {id:S.id++,npc:!!npc,z:t.z,cn:col.n,rank:col.rank,c:col.c,
+          pre:pre,name:pre+'·'+col.n+t.z,
+          lo:lo,hi:hi,mid:mid,
+          wave:+(0.8+Math.random()*1.2).toFixed(2),
+          phase:Math.random()*6.28};
+}
+function makePiece(npc){return buildPiece(pick(TYPE),rollColor(),npc);}
+function dispName(c){return c.customName||c.name||((c.pre||PRE[0])+'·'+c.cn+c.z);}
+function d(c){return esc(dispName(c));} 
+function pieceHTML(c){return '<div class="piece" style="--c:'+c.c+'">'+c.z+'</div>';}
+function sortedBox(){
+  return S.box.slice().sort((a,b)=>(b.customName?1:0)-(a.customName?1:0));
+}
+
+function tab(k){
+  ['gacha','race','bet','bm'].forEach(x=>{
+    document.getElementById('s-'+x).classList.toggle('on',x===k);
+    document.getElementById('t-'+x).classList.toggle('on',x===k);
+  });
+  if(k==='bm')renderBM();
+}
+function money(){document.getElementById('coin').textContent=S.coin;}
+function ensureAlive(){if(S.coin<10){S.coin+=0;save();return '💸 破产';}return '';}
+function relief(){
+  if(S.coin<20){S.coin+=0;save();money();toast('💸 金币见底');}
+  else{money();}
+}
+function renderLegend(){
+  document.getElementById('legend').innerHTML=COLOR.map(c=>
+    '<span><i style="background:'+c.c+'"></i>'+c.n+'·'+c.rank+'</span>').join('');
+}
+const OLD_COLOR_B={'垃圾':4,'普通':7,'精良':11,'稀有':16,'史诗':24,'传说':34,'神话':50};
+const OLD_TYPE_B={'兵':0,'卒':0,'士':1,'仕':1,'相':2,'象':2,'马':3,'炮':4,'车':6};
+function sellPrice(c){
+  const col=COLOR.find(x=>x.n===c.cn||x.rank===c.rank);
+  const typ=TYPE.find(x=>x.z===c.z);
+  const cb=col?col.b:(OLD_COLOR_B[c.rank]||4);
+  const tb=typ?typ.b:(OLD_TYPE_B[c.z]||0);
+  return cb+tb;
+}
+let sellMode=false,sellIds=[];
+function toggleSellMode(force){
+  sellMode=(typeof force==='boolean')?force:!sellMode;
+  if(!sellMode)sellIds=[];
+  document.getElementById('sellModeBtn').classList.toggle('on',sellMode);
+  document.getElementById('sellModeBtn').textContent=sellMode?'✖ 退出卖出':'🗑 卖出';
+  document.getElementById('sellHint').style.display=sellMode?'block':'none';
+  document.getElementById('sellBar').classList.toggle('on',sellMode);
+  renderBox();
+}
+function toggleSellId(id){
+  const i=sellIds.indexOf(id);
+  if(i>=0)sellIds.splice(i,1);else sellIds.push(id);
+  renderBox();
+}
+function selectAllSell(){
+  if(!S.box.length){toast('盒子空空');return;}
+  sellIds=S.box.map(c=>c.id); // 全勾
+  renderBox();
+  toast('✅ 已全选 '+sellIds.length+' 枚 · 点哪枚就取消哪枚');
+}
+function sellSelected(){
+  if(!sellIds.length){toast('先点几枚棋子打勾呀～（点棋子会变绿 ✓）');return;}
+  const picked=S.box.filter(c=>sellIds.includes(c.id));
+  const total=picked.reduce((a,c)=>a+sellPrice(c),0);
+  const n=picked.length;
+  S.box=S.box.filter(c=>!sellIds.includes(c.id));
+  if(raceSel!==null&&sellIds.includes(raceSel))raceSel=null;
+  S.coin+=total;save();
+  toggleSellMode(false);
+  renderAll();
+  toast('卖到缅北 '+n+' 枚，+'+total+' 金币到手');
+}
+function renderBox(){
+  document.getElementById('boxCount').textContent=S.box.length;
+  const el=document.getElementById('boxList');
+  if(!S.box.length){el.innerHTML='<div class="tip">盒子空空的，先去抽奖吧。</div>';}
+  else{
+    el.innerHTML=sortedBox().map(c=>{
+      const on=sellIds.includes(c.id);
+      const named=!!c.customName;
+      return '<div class="pick'+(sellMode?' ck':'')+(on?' sel':'')+'"'+
+        (sellMode?' onclick="toggleSellId('+c.id+')"':'')+'>'+
+        (sellMode?'<div class="ckbox">'+(on?'✓':'')+'</div>':'')+
+        pieceHTML(c)+'<div class="nm'+(named?' named':'')+'">'+(named?'✎ ':'')+d(c)+'</div>'+
+        '<div class="pill" style="color:'+(c.cn==='彩虹'?'#ff9de0':c.c)+'">'+c.cn+'·'+c.rank+'</div>'+
+        (sellMode?'':'<button class="renbtn" onclick="event.stopPropagation();openRename('+c.id+')">✎ 改名</button>')+'</div>';
+    }).join('');
+  }
+  const go=document.getElementById('sellGoBtn');
+  if(go){
+    const total=S.box.filter(c=>sellIds.includes(c.id)).reduce((a,c)=>a+sellPrice(c),0);
+    go.textContent=sellIds.length?('💰 一键卖出（'+sellIds.length+' 枚 · +'+total+' 金币）'):'💰 一键卖出（先勾棋子）';
+    go.disabled=false; // 永远可点，没勾时给提示，不装死
+  }
+}
+function renderAll(){money();renderLegend();renderBox();renderRaceList();renderBet();renderBM();}
+
+/* ---------- 抽奖 ---------- */
+function gacha(){
+  if(S.coin<20){toast('金币不够 20 啦～去刷厕所或赛场赚点');relief();return;}
+  S.coin-=20;
+  const c=makePiece(false);S.box.push(c);save();
+  const glow=(c.rank==='神话'||c.rank==='传说')?'<div class="tip" style="color:#ffd45e">✨ 牛的！这枚是 '+c.cn+'·'+c.rank+'</div>':'';
+  document.getElementById('newCube').innerHTML=
+    '<div class="card flash" style="margin:10px 0 0;border-color:'+(c.cn==='彩虹'?'#ff9de0':c.c)+'"><div class="row">'+pieceHTML(c)+
+    '<div><div style="font-weight:800;font-size:16px">'+d(c)+'</div>'+
+    '<div class="tip" style="margin:2px 0 0">'+c.cn+'·'+c.rank+' · '+c.z+' · 脾气：？？？</div>'+glow+'</div></div></div>';
+  renderAll();
+}
+
+/* ---------- 赛场 ---------- */
+let raceSel=null;
+function renderRaceList(){
+  const el=document.getElementById('raceList');
+  if(!S.box.length){el.innerHTML='<div class="tip">还没有棋子，先去「抽奖」。</div>';document.getElementById('btnRace').disabled=true;renderMatchInfo();return;}
+  el.innerHTML=sortedBox().map(c=>'<div class="pick'+(raceSel===c.id?' sel':'')+'" onclick="raceSel='+c.id+';renderRaceList()">'+
+    pieceHTML(c)+'<div class="nm'+(c.customName?' named':'')+'">'+(c.customName?'✎ ':'')+d(c)+'</div>'+
+    '<div class="pill" style="color:'+(c.cn==='彩虹'?'#ff9de0':c.c)+'">'+c.cn+'·'+c.rank+'</div></div>').join('');
+  renderMatchInfo();
+  document.getElementById('btnRace').disabled=(raceSel===null);
+}
+function renderMatchInfo(){
+  const el=document.getElementById('matchInfo');if(!el)return;
+  const c=S.box.find(x=>x.id===raceSel);
+  if(!c){el.textContent='先选一枚棋子，看看本场会匹配到什么对手。';return;}
+  let t;
+  if(c.rank==='神话'||c.rank==='传说')t='⚔ 硬茬局！对手也会是 '+COLOR[4].n+' / '+COLOR[5].n+' / '+COLOR[6].n+' 级的狠角色，别轻敌';
+  else if(c.rank==='史诗'||c.rank==='稀有')t='⚔ 势均力敌：对手按你这枚的强度配，有来有回';
+  else t='⚔ 轻松局：对手跟你这枚差不多，先练练手';
+  el.textContent=t+'（强棋子碰强对手，赢面不会白送）';
+}
+/* 按派出棋子的强度匹配对手：枚举全部「类型×颜色」组合，挑强度最贴近的 */
+let _comboPool=null;
+function comboPool(){
+  if(_comboPool)return _comboPool;
+  _comboPool=[];
+  TYPE.forEach(t=>COLOR.forEach(c=>_comboPool.push({t:t,c:c,mid:+(t.s*c.k).toFixed(3)})));
+  return _comboPool;
+}
+function makeRival(mine,i){
+  const ceiling=+(TYPE[8].s*COLOR[6].k).toFixed(3); 
+  let target=mine.mid*(0.95+Math.random()*0.10)+(i-1)*mine.mid*0.03;
+  target=Math.max(0.60,Math.min(ceiling,target));   
+  const pool=comboPool().slice().sort((a,b)=>Math.abs(a.mid-target)-Math.abs(b.mid-target));
+  const k=pool[Math.floor(Math.random()*Math.min(4,pool.length))]; 
+  return buildPiece(k.t,k.c,true);
+}
+function startRace(){
+  if(S.coin<10){toast('报名费 10 都不够了，先领救济');relief();return;}
+  const mine=S.box.find(c=>c.id===raceSel);if(!mine)return;
+  S.coin-=10;save();money();
+  const ps=[Object.assign({},mine,{npc:false,isMine:true}),
+            makeRival(mine,0),makeRival(mine,1),makeRival(mine,2)];
+  runRace(ps,'赛场',order=>{
+    const rank=order.findIndex(p=>p.isMine)+1;
+    let gain=0,txt='';
+    if(rank===1){gain=40;txt='🥇 你的 '+d(mine)+' 胆子很肥！奖金 <b>40 金币</b>（净赚 30）。';}
+    else if(rank===2){gain=10;txt='🥈 第 2 名，退回报名费 <b>10 金币</b>，不亏不赚。';}
+    else{txt='第 '+rank+' 名，报名费收不回来了…下次换枚窜得猛的。';}
+    S.coin+=gain;save();money();
+    return txt+'<br>'+ensureAlive();
+  });
+}
+
+/* ---------- 赌场 ---------- */
+let betRace=[],betSel=-1,betAmt=10;
+function oddsOf(p,arr){
+  const sum=arr.reduce((a,b)=>a+b.mid,0);
+  return Math.max(1.3,Math.min(6.0,+(0.95/(p.mid/sum)).toFixed(1)));
+}
+function newBetRace(){
+  betRace=[makePiece(true),makePiece(true),makePiece(true),makePiece(true)];
+  betSel=-1;renderBet();
+}
+function renderBet(){
+  const el=document.getElementById('betList');if(!el)return;
+  el.innerHTML=betRace.map((c,i)=>'<div class="pick'+(betSel===i?' sel':'')+'" onclick="betSel='+i+';renderBet()">'+
+    pieceHTML(c)+'<div class="nm">'+d(c)+'<div class="tip" style="margin:2px 0 0">'+c.cn+'·'+c.rank+' · '+c.z+'</div></div>'+
+    '<div class="od">×'+oddsOf(c,betRace)+'</div></div>').join('');
+  document.getElementById('amtGrid').innerHTML=[10,20,50].map(v=>
+    '<button class="'+(betAmt===v?'on':'')+'" onclick="betAmt='+v+';document.getElementById(\'betInput\').value=\'\';renderBet()">'+v+'</button>').join('');
+  const custom=+document.getElementById('betInput').value;
+  if(custom>0)betAmt=custom;
+  document.getElementById('btnBet').textContent='🎰 押 '+betAmt+' 金币，开滚！';
+}
+function startBet(){
+  const v=+document.getElementById('betInput').value;
+  const amt=v>0?v:betAmt;
+  if(betSel<0){toast('先点一枚棋子选中你要押的');return;}
+  if(!amt||amt<1){toast('下注额填个正数');return;}
+  if(amt>S.coin){toast('金币不够押这么多，你只有 '+S.coin);return;}
+  const odds=oddsOf(betRace[betSel],betRace);
+  S.coin-=amt;save();money();
+  runRace(betRace,'赌场',order=>{
+    const win=order[0]===betRace[betSel];
+    let txt;
+    if(win){const back=Math.floor(amt*odds);S.coin+=back;txt='🎉 押中了！'+d(order[0])+' 一窜过线，×'+odds+' 返还 <b>'+back+' 金币</b>（净赚 '+(back-amt)+'）。';}
+    else{txt='😵 押的 '+d(betRace[betSel])+' 没窜赢，'+d(order[0])+' 抢先了，'+amt+' 金币收走。';}
+    save();money();
+    return txt+'<br>'+ensureAlive();
+  },true);
+}
+
+/* ---------- 黑市：先明牌报货，付钱后才有真有假 ---------- */
+function bmClaimRoll(){ // 摊主只卖「好货」：金/红/彩虹 + 马/炮/车
+  const r=Math.random();
+  const ci=r<0.50?4:r<0.85?5:6;
+  const ti=[6,7,8][Math.floor(Math.random()*3)];
+  return {ci:ci,ti:ti};
+}
+function bmCol(){return COLOR[(S.bmClaim&&S.bmClaim.ci)||4];}
+function bmType(){return TYPE[S.bmClaim&&S.bmClaim.ti!=null?S.bmClaim.ti:8];}
+function bmDesc(){const c=bmCol(),t=bmType();return c.n+'品 · '+c.rank+'级 · '+t.z;}
+
+function renderBM(){
+  const el=document.getElementById('bmPrice');if(!el)return;
+  const c=bmCol(),t=bmType();
+  el.textContent=S.bmPrice;
+  // 明牌：什么品、什么级别、什么子，全写清楚；快慢一个字不露
+  document.getElementById('bmClaim').innerHTML=
+    '<div class="piece" style="--c:'+c.c+'">'+t.z+'</div>'+
+    '<div class="claim" style="color:'+(c.n==='彩虹'?'#ff9de0':c.c)+'">'+bmDesc()+'</div>'+
+    '<div class="sub">摊主报价 <b style="color:#ffd45e">'+S.bmPrice+' 金币</b> · 「真的，不骗你」</div>';
+  document.getElementById('bmBuyBtn').textContent='🕶 交 '+S.bmPrice+' 金币，验货！';
+  const m=document.getElementById('bmMoney');
+  if(m)m.innerHTML='你现在有 <b>'+S.coin+'</b> 金币'+(S.coin<S.bmPrice?' · <span style="color:#ff8a7a">还差 '+(S.bmPrice-S.coin)+'，去刷一单厕所</span>':' · 够付 ✅');
+  document.getElementById('bmLog').innerHTML=S.bmLog;
+  document.getElementById('bmStat').textContent='黑市战绩：验到真货 '+(S.bmWin||0)+' 次 · 交学费 '+(S.bmLose||0)+' 次';
+}
+function bmNew(){
+  S.bmPrice=bmPriceRoll();S.bmClaim=bmClaimRoll();
+  S.bmLog='换了个摊，摊主又推出一枚：「这枚更要紧，看清楚了啊。」';
+  save();renderBM();
+}
+function bmBuy(){
+  if(S.coin<S.bmPrice){toast('还差 '+(S.bmPrice-S.coin)+' 金币，点下面「刷一单厕所」赚去');renderBM();return;}
+  const paid=S.bmPrice,desc=bmDesc(),col=bmCol(),t=bmType();
+  S.coin-=paid;money(); // 先把钱扣掉，界面立刻看得见
+  if(Math.random()<0.80){ // 很大概率被骗：钱付了，啥也没拿到
+    S.bmLose=(S.bmLose||0)+1;
+    S.bmLog='😵 你数了 '+paid+' 金币递过去，低头再抬头——<b>'+desc+' 连人带货全没了</b>。什么也没买到。<br><span class="tip">（黑市十有八九是坑，别上头）</span>';
+    toast('😵 付了 '+paid+' 金币…被骗了，啥也没买到');
+  }else{
+    S.bmWin=(S.bmWin||0)+1;
+    const c=buildPiece(t,col,false); // 给的就是摊主报的那枚
+    S.box.push(c);
+    S.bmLog='🎉 竟然是真的！<b>'+desc+'「'+d(c)+'」</b>到手了——才花了 '+paid+' 金币，赚麻了！<br><span class="tip">已放进「我的棋子盒」</span>';
+    toast('🎉 真货！'+desc+' 进盒了');
+  }
+  S.bmPrice=bmPriceRoll();S.bmClaim=bmClaimRoll(); // 悄悄摆上下一摊，结果留着给你看
+  save();money();renderBM();renderBox();renderRaceList();
+}
+
+/* ---------- 单枚改名：只给这一枚起名字，改过的置顶 ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let rnId=null;
+function openRename(id){
+  const c=S.box.find(x=>x.id===id);if(!c)return;
+  rnId=id;
+  document.getElementById('rnTop').innerHTML=pieceHTML(c)+
+    '<div><b>'+d(c)+'</b><small>原名 '+esc(c.name||((c.pre||PRE[0])+'·'+c.cn+c.z))+' · '+esc(c.cn+'·'+c.rank+'·'+c.z)+'</small></div>';
+  document.getElementById('rnInput').value=c.customName||'';
+  document.getElementById('rnMask').classList.add('on');
+  setTimeout(()=>{const i=document.getElementById('rnInput');if(i&&i.focus)try{i.focus();}catch(e){}},80);
+}
+function closeRename(){document.getElementById('rnMask').classList.remove('on');rnId=null;}
+function saveRename(){
+  const c=S.box.find(x=>x.id===rnId);if(!c){closeRename();return;}
+  const v=document.getElementById('rnInput').value.trim();
+  if(v)c.customName=v.slice(0,18);else delete c.customName;
+  save();closeRename();renderAll();
+  toast(v?('✎ 这枚以后就叫「'+v+'」，已排到最上面'):'↩ 已用回原名');
+}
+function clearRename(){
+  const c=S.box.find(x=>x.id===rnId);if(!c){closeRename();return;}
+  delete c.customName;
+  save();closeRename();renderAll();toast('↩ 恢复原名');
+}
+document.getElementById('rnInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveRename();});
+
+/* ---------- 开赛动画：速度不均匀 ---------- */
+let fast=1;
+function speedUp(){fast=3;}
+function runRace(players,title,settle,isBet){
+  fast=1;
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('trackTitle').textContent=(title==='赌场'?'🎰 赌场开滚':'🏁 赛场开滚');
+  document.getElementById('trackSub').textContent='谁先滚到右边黑白线谁就赢 · 一窜一顿才是真棋子 · 点「快进」不用等';
+  document.getElementById('result').innerHTML='滚动中…';
+  document.getElementById('btnClose').style.display='none';
+  document.getElementById('lanes').innerHTML=players.map((p,i)=>
+    '<div class="lane"><div class="top"><b>'+(p.isMine?'⭐ ':'')+d(p)+'</b><span>'+p.cn+'·'+p.rank+'·'+p.z+'</span></div>'+
+    '<div class="trackbar"><div class="runner piece" id="r'+i+'" style="--c:'+p.c+'">'+p.z+'</div><div class="finishline"></div></div></div>').join('');
+  players.forEach((p,i)=>{p.pos=0;p.done=false;p.el=document.getElementById('r'+i);p.phase=p.phase||Math.random()*6.28;p.burst=0;p.stall=0;});
+  const order=[];
+  let last=performance.now();
+  function frame(now){
+    let dt=Math.min((now-last)/1000,0.05)*fast;last=now;
+    players.forEach(p=>{
+      if(p.done)return;
+      p.phase+=dt*p.wave*2.4;
+      const swing=(Math.sin(p.phase)+1)/2;
+      let sp=p.lo+(p.hi-p.lo)*swing;       // 在自己的范围里来回摆
+      let jit=0.72+Math.random()*0.40;     // 手气抖动
+      if(Math.random()<0.014)p.burst=0.32; // 偶尔窜一下
+      if(p.burst>0){p.burst-=dt;jit+=0.95;}
+      if(Math.random()<0.010)p.stall=0.28; // 偶尔顿一下
+      if(p.stall>0){p.stall-=dt;jit*=0.22;}
+      p.pos+=sp*19*jit*dt;
+      if(p.pos>=100){p.pos=100;p.done=true;order.push(p);}
+      p.el.style.left='calc('+p.pos+'% - '+(p.pos*0.34)+'px)';
+      p.el.style.transform='rotate('+(p.pos*6)+'deg)';
+    });
+    const lead=[...players].sort((a,b)=>b.pos-a.pos)[0];
+    document.getElementById('liveRank').textContent='领先：'+dispName(lead)+' ('+Math.floor(lead.pos)+'%)';
+    if(order.length<players.length){requestAnimationFrame(frame);return;}
+    const medals=['🥇','🥈','🥉','4️⃣'];
+    document.getElementById('result').innerHTML=order.map((p,i)=>medals[i]+' '+d(p)).join('　')+'<br><br>'+settle(order);
+    document.getElementById('liveRank').textContent='完赛！';
+    document.getElementById('btnClose').style.display='block';
+    window._needNewBet=!!isBet;
+  }
+  requestAnimationFrame(frame);
+}
+function closeTrack(){
+  document.getElementById('mask').classList.remove('on');
+  if(window._needNewBet){newBetRace();window._needNewBet=false;}
+  renderAll();
+}
+
+/* ---------- 刷厕所零工：随时可点，一直刷才给钱 ---------- */
+const NEED=30;
+let jcount=0,jtimer=null;
+function openToilet(){
+  if(document.getElementById('mask').classList.contains('on')){toast('比赛中先专心看滚，完事再来接活～');return;}
+  stopScrub();jcount=0;
+  document.getElementById('tmask').classList.add('on');
+  const bowl=document.getElementById('bowl');
+  bowl.querySelectorAll('.stain,.bubble').forEach(e=>e.remove());
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div');s.className='stain';
+    s.style.width=(14+Math.random()*18)+'px';s.style.height=(10+Math.random()*14)+'px';
+    s.style.left=(14+Math.random()*112)+'px';s.style.top=(18+Math.random()*82)+'px';
+    bowl.appendChild(s);
+  }
+  document.getElementById('jdone').innerHTML='';
+  document.getElementById('jclose').textContent='收工回大厅';
+  updJob();
+}
+function updJob(){
+  document.getElementById('jbar').style.width=Math.min(100,jcount/NEED*100)+'%';
+  document.getElementById('jtxt').textContent='已刷 '+jcount+' / '+NEED+' 下'+(jcount>=NEED?' · 干净啦！':'');
+  document.querySelectorAll('#bowl .stain').forEach((s,i)=>{
+    s.style.opacity=Math.max(0,1-(jcount/NEED)*1.4-i*0.02);
+  });
+}
+function scrub(){
+  if(jcount>=NEED)return;
+  jcount++;
+  const b=document.getElementById('brush');
+  b.classList.add('sw');setTimeout(()=>b.classList.remove('sw'),80);
+  const bowl=document.getElementById('bowl');
+  const p=document.createElement('div');p.className='bubble';p.textContent='🫧';
+  p.style.left=(20+Math.random()*110)+'px';p.style.top=(58+Math.random()*50)+'px';
+  bowl.appendChild(p);setTimeout(()=>p.remove(),700);
+  updJob();
+  if(jcount>=NEED){stopScrub();finishJob();}
+}
+function finishJob(){
+  const pay=12+Math.floor(Math.random()*11); // 12~22 金币
+  S.coin+=pay;save();money();
+  document.getElementById('jdone').innerHTML=
+    '<div style="color:#ffd45e;font-weight:800;font-size:16px">✨ 刷干净啦！工钱 +'+pay+' 金币</div>'+
+    '<button class="mini" style="width:100%;margin-top:8px" onclick="openToilet()">🔄 再刷一单</button>';
+  document.getElementById('jclose').textContent='收下 '+pay+' 金币，回大厅';
+}
+function startScrub(e){
+  if(e&&e.cancelable)e.preventDefault();
+  if(jcount>=NEED)return;
+  scrub();
+  if(!jtimer)jtimer=setInterval(scrub,110); // 按住就一直刷
+}
+function stopScrub(){if(jtimer){clearInterval(jtimer);jtimer=null;}}
+function closeToilet(){stopScrub();document.getElementById('tmask').classList.remove('on');renderAll();}
+['brush','bowl'].forEach(id=>{
+  const el=document.getElementById(id);
+  el.addEventListener('pointerdown',startScrub);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stopScrub));
+});
+document.addEventListener('pointerup',stopScrub);
+
+/* ---------- 启动 ---------- */
+newBetRace();
+renderBM();
+renderAll();
+</script>
+</body>
+</html>
