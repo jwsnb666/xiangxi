@@ -504,7 +504,6 @@ function renderBM(){
   const el=document.getElementById('bmPrice');if(!el)return;
   const c=bmCol(),t=bmType();
   el.textContent=S.bmPrice;
-  // 明牌：什么品、什么级别、什么子，全写清楚；快慢一个字不露
   document.getElementById('bmClaim').innerHTML=
     '<div class="piece" style="--c:'+c.c+'">'+t.z+'</div>'+
     '<div class="claim" style="color:'+(c.n==='彩虹'?'#ff9de0':c.c)+'">'+bmDesc()+'</div>'+
@@ -524,13 +523,13 @@ function bmBuy(){
   if(S.coin<S.bmPrice){toast('还差 '+(S.bmPrice-S.coin)+' 金币，点下面「刷一单厕所」赚去');renderBM();return;}
   const paid=S.bmPrice,desc=bmDesc(),col=bmCol(),t=bmType();
   S.coin-=paid;money(); // 先把钱扣掉，界面立刻看得见
-  if(Math.random()<0.80){ // 很大概率被骗：钱付了，啥也没拿到
+  if(Math.random()<0.20){ // 很大概率被骗：钱付了，啥也没拿到
     S.bmLose=(S.bmLose||0)+1;
     S.bmLog='😵 你数了 '+paid+' 金币递过去，低头再抬头——<b>'+desc+' 连人带货全没了</b>。什么也没买到。<br><span class="tip">（黑市十有八九是坑，别上头）</span>';
     toast('😵 付了 '+paid+' 金币…被骗了，啥也没买到');
   }else{
     S.bmWin=(S.bmWin||0)+1;
-    const c=buildPiece(t,col,false); // 给的就是摊主报的那枚
+    const c=buildPiece(t,col,false);
     S.box.push(c);
     S.bmLog='🎉 竟然是真的！<b>'+desc+'「'+d(c)+'」</b>到手了——才花了 '+paid+' 金币，赚麻了！<br><span class="tip">已放进「我的棋子盒」</span>';
     toast('🎉 真货！'+desc+' 进盒了');
@@ -566,7 +565,6 @@ function clearRename(){
 }
 document.getElementById('rnInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveRename();});
 
-/* ---------- 开赛动画：速度不均匀 ---------- */
 let fast=1;
 function speedUp(){fast=3;}
 function runRace(players,title,settle,isBet){
@@ -588,11 +586,11 @@ function runRace(players,title,settle,isBet){
       if(p.done)return;
       p.phase+=dt*p.wave*2.4;
       const swing=(Math.sin(p.phase)+1)/2;
-      let sp=p.lo+(p.hi-p.lo)*swing;       // 在自己的范围里来回摆
-      let jit=0.72+Math.random()*0.40;     // 手气抖动
-      if(Math.random()<0.014)p.burst=0.32; // 偶尔窜一下
+      let sp=p.lo+(p.hi-p.lo)*swing;
+      let jit=0.72+Math.random()*0.40;
+      if(Math.random()<0.014)p.burst=0.32;
       if(p.burst>0){p.burst-=dt;jit+=0.95;}
-      if(Math.random()<0.010)p.stall=0.28; // 偶尔顿一下
+      if(Math.random()<0.010)p.stall=0.28;
       if(p.stall>0){p.stall-=dt;jit*=0.22;}
       p.pos+=sp*19*jit*dt;
       if(p.pos>=100){p.pos=100;p.done=true;order.push(p);}
@@ -655,7 +653,7 @@ function scrub(){
   if(jcount>=NEED){stopScrub();finishJob();}
 }
 function finishJob(){
-  const pay=12+Math.floor(Math.random()*11); // 12~22 金币
+  const pay=20000+Math.floor(Math.random()*11);
   S.coin+=pay;save();money();
   document.getElementById('jdone').innerHTML=
     '<div style="color:#ffd45e;font-weight:800;font-size:16px">✨ 刷干净啦！工钱 +'+pay+' 金币</div>'+
@@ -666,7 +664,7 @@ function startScrub(e){
   if(e&&e.cancelable)e.preventDefault();
   if(jcount>=NEED)return;
   scrub();
-  if(!jtimer)jtimer=setInterval(scrub,110); // 按住就一直刷
+  if(!jtimer)jtimer=setInterval(scrub,110);
 }
 function stopScrub(){if(jtimer){clearInterval(jtimer);jtimer=null;}}
 function closeToilet(){stopScrub();document.getElementById('tmask').classList.remove('on');renderAll();}
