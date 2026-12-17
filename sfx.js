@@ -1,21 +1,18 @@
 const SFX = {
-    /* ===== 1. 音效表 ===== */
     move: 'move.mp3',
     capture: 'capture.mp3',
     check: 'check.mp3',
     win: 'win.mp3',
-    chongpao: 'chongpao.mp3',          // 重炮杀
-    shuangchecuo: 'shuangchecuo.mp3',  // 双车错杀
-    duimianxiao: 'duimianxiao.mp3',    // 禁着提示音（不是绝杀音，不参与 playWin 判定）
+    chongpao: 'win.mp3',
+    shuangchecuo: 'win.mp3',  
+    duimianxiao: 'win.mp3',  //太难了，做不出来，只能先这样
 
     cache: {},
     currentAudio: null,
     unlocked: false,
-    debug: false,          // 出问题改 true，控制台会打印判定过程
+    debug: false, 
     moves: [],
     lastWinKind: '',
-
-    /* ===== 2. 初始化：预加载 + 首次交互解锁自动播放 ===== */
     init() {
         Object.keys(this).forEach(k => {
             if (typeof this[k] === 'string' && /\.(mp3|wav|m4a)$/i.test(this[k])) this._get(k);
@@ -66,7 +63,6 @@ const SFX = {
         return true;
     },
 
-    /* ===== 3. 走子记录（双车错判定依赖，每步都要喂） ===== */
     onMove(move) {
         if (!move) return;
         this.moves.push(move);
@@ -75,7 +71,7 @@ const SFX = {
 
     resetMoves() { this.moves = []; this.lastWinKind = ''; },
 
-    /* ===== 4. 胜负音效入口 ===== */
+
     playWin(board, color, lastMove, history) {
         const winner = this._c(color) || 'r';
         const hist = history || this.moves;
@@ -109,7 +105,6 @@ const SFX = {
         return this.play(kind);
     },
 
-    /* ===== 5. 禁着校验用（放在走子合法性里，不参与胜负判定） ===== */
     illegalFacing(boardAfterMove) {
         const nb = this._norm(boardAfterMove);
         return nb ? this._facingKings(nb) : false;
@@ -128,8 +123,6 @@ const SFX = {
         for (let r = s; r < e; r++) if (g[r][col]) return false;
         return true;
     },
-
-    /* ===== 6. 重炮：将帅同线上最近两颗子都是自己的炮 ===== */
     _chongpao(nb, winner, kingPos) {
         const { g, rows, cols } = nb, [kr, kc] = kingPos;
         for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -145,8 +138,6 @@ const SFX = {
         }
         return false;
     },
-
-    /* ===== 7. 双车错 ===== */
     _shuangche(nb, winner, kingPos) {
         const { g, rows, cols } = nb, [kr, kc] = kingPos;
         const rooks = [];
@@ -176,7 +167,6 @@ const SFX = {
         return ca.from[0] !== cb.from[0] || ca.from[1] !== cb.from[1];
     },
 
-    /* ===== 8. 吃王即胜的引擎 ===== */
     _kingCaptured(nb, winner, to) {
         const { g, rows, cols } = nb, [kr, kc] = to;
         const p = g[kr] ? g[kr][kc] : null;
@@ -208,7 +198,6 @@ const SFX = {
         return null;
     },
 
-    /* ===== 9. 基础工具 ===== */
     _findPos(nb, type, color) {
         const { g, rows, cols } = nb;
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {

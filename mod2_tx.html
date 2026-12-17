@@ -97,8 +97,6 @@ else{SFX.play('move');}
 if(w){gO=true;wN=mv.color;SFX.playWin(bd, wN);}
 dr();
 }
-
-// ==========修改渲染函数，硬编码石桌象棋==========
 function drB(){
   ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.fillStyle="#b4c2cc";
@@ -165,7 +163,6 @@ function drP(x, y, p){
   ctx.lineWidth = 2;
   ctx.strokeStyle = p.color === RED ? "#c0392b" : "#1a252f";
 
-  // 模组棋子橙色特殊描边保留不动
   if (mds.some(m => m.id === p.type)) {
     ctx.strokeStyle = p.color === RED ? "#ff8c00" : "#5a3a1a";
     ctx.lineWidth = 3;
@@ -184,7 +181,6 @@ function drP(x, y, p){
   ctx.textBaseline = 'middle';
   ctx.fillText(NM[p.color][p.type], x, y + 1);
 }
-// =================================================
 
 function dr(){
 drB();for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=bd[r][c];if(p)drP(M+c*S,M+r*S,p)}

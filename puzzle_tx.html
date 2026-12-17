@@ -144,7 +144,6 @@ draw();
 if(turn===BLACK&&!gameOver){makeAiMove();}
 }
 
-// ==========仅此处修改为石桌象棋硬编码配色，其他全部不动==========
 function drawBoard(){
 ctx.clearRect(0,0,canvas.width,canvas.height);
 ctx.fillStyle="#b4c2cc";
@@ -186,7 +185,6 @@ if(p.color===RED){
 ctx.font=`bold ${Math.floor(CELL*0.48)}px "KaiTi",serif`;
 ctx.fillText(NAMES[p.color][p.type],x,y+1);
 }
-// ==============================================================
 
 function drawPieces(){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const p=board[r][c];if(p)drawSinglePiece(MARGIN+c*CELL,MARGIN+r*CELL,p);}}
 function drawAnimation(){if(!animating||!animData)return;const el=performance.now()-animData.startTime,t=Math.min(el/ANIM,1),e=1-Math.pow(1-t,3);const sx=MARGIN+animData.from.c*CELL,sy=MARGIN+animData.from.r*CELL,ex=MARGIN+animData.to.c*CELL,ey=MARGIN+animData.to.r*CELL;drawSinglePiece(sx+(ex-sx)*e,sy+(ey-sy)*e,animData.piece);}
